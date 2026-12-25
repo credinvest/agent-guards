@@ -13,7 +13,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [arc-aws-small, aws-mac]
+    # Self-hosted on AWS: Linux on the ARC set, macOS on the shared EC2 Mac.
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
