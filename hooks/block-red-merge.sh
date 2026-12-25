@@ -426,8 +426,9 @@ for r in refs:
 PY
 api=$(python3 -I -c "$APICHECK" "$cmd") || block "could not check the command for a merge through the GitHub API; not running it."
 texts=$(printf '%s\n' "$api" | grep '^TEXT' | cut -f2-)
-if printf '%s' "$texts" | grep -qiE 'gh[[:space:]]+api|graphql|api\.github\.com' &&
-  printf '%s' "$texts" | grep -qiE 'mergePullRequest|enablePullRequestAutoMerge|/pulls/[^/[:space:]]+/merge([^A-Za-z]|$)'; then
+# A here-string, not a pipe: with pipefail, grep -q leaving a pipe early would read as "no match".
+if grep -qiE 'gh[[:space:]]+api|graphql|api\.github\.com' <<<"$texts" &&
+  grep -qiE 'mergePullRequest|enablePullRequestAutoMerge|/pulls/[^/[:space:]]+/merge([^A-Za-z]|$)' <<<"$texts"; then
   block "refusing a pull request merge through the GitHub API; use 'gh pr merge', which this hook checks."
 fi
 why=$(printf '%s\n' "$api" | grep '^BLOCK' | cut -f2- | head -1)

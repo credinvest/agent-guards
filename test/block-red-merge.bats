@@ -58,6 +58,12 @@ pr() { jq -cn --argjson c "[$1]" --arg l "${2:-}" '{labels:(if $l == "" then [] 
   no 'X=curl; $X https://api.github.com/graphql -d @f'
 }
 
+@test "a merge at the start of a very long command is still blocked" {
+  local pad
+  pad=$(printf 'x%.0s' $(seq 1 100000))
+  no "gh api graphql -f query='mutation { mergePullRequest(input: {}) { x } }' -f note='$pad'"
+}
+
 @test "reads and unrelated commands pass" {
   pr "$RED"
   ok "gh api 'repos/o/r/pulls?state=open'"
