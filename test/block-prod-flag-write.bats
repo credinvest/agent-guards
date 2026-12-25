@@ -51,3 +51,8 @@ setup() { export AGENT_GUARDS_PROD_POSTHOG_PROJECT=1000; }
   expect allow "$H" "$(mcp_call $t '{"command":"call --json feature-flag-get-all {\"search\":\"new-flag-ui\"}"}')"
   expect allow "$H" "$(mcp_call $t '{"command":"info update-feature-flag"}')"
 }
+
+@test "a hook that cannot write a temp file refuses the call" {
+  command -v sandbox-exec >/dev/null || skip "needs sandbox-exec (macOS)"
+  [ "$(no_temp_files block-prod-flag-write.sh "$(bash_call "curl -X PATCH https://us.posthog.com/api/projects/1/feature_flags/2/ -d {}")")" = 2 ]
+}

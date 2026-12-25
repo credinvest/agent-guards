@@ -24,6 +24,12 @@ if ! command -v jq >/dev/null 2>&1; then
 fi
 
 input=$(cat)
+# The checks below read here-strings, which bash may keep in a temp file. If it cannot write one
+# (full disk, read-only temp folder), every check would read as "no match", so refuse instead.
+if ! { : <<<"$input"; } 2>/dev/null; then
+  echo "block-prod-flag-write: cannot write a temp file, so the command cannot be checked. Free some disk space or fix the temp folder." >&2
+  exit 2
+fi
 tool=$(jq -r '.tool_name // ""' <<<"$input")
 
 block() {

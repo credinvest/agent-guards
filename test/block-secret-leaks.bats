@@ -157,3 +157,8 @@ EOF
 cat ~/.c*/a*/s*/*" "$HOME/repo"
   [ $((SECONDS - start)) -lt 10 ]
 }
+
+@test "a hook that cannot write a temp file refuses the call" {
+  command -v sandbox-exec >/dev/null || skip "needs sandbox-exec (macOS)"
+  [ "$(no_temp_files block-secret-leaks.sh "$(bash_call "gcloud secrets versions access latest --secret=x")")" = 2 ]
+}
