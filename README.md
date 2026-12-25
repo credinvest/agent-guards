@@ -5,7 +5,7 @@ Three [Claude Code hooks](https://docs.claude.com/en/docs/claude-code/hooks) tha
 | Hook | What it stops |
 |---|---|
 | [`block-secret-leaks.sh`](hooks/block-secret-leaks.sh) | Commands that would print a secret into the transcript: a bare `gcloud secrets versions access`, `op read` or `vault kv get`, a captured value echoed later, `gcloud run describe` with env values, request headers from a browser tool, and any read of a folder you name. |
-| [`block-red-merge.sh`](hooks/block-red-merge.sh) | `gh pr merge` while checks are failing or pending, and merges through the GitHub API that would skip that test. |
+| [`block-red-merge.sh`](hooks/block-red-merge.sh) | `gh pr merge` while checks are failing or pending, and merges through the GitHub API or a `gh` alias that would skip that test. |
 | [`block-prod-flag-write.sh`](hooks/block-prod-flag-write.sh) | Changes to PostHog feature flags, experiments and early access features in production, by HTTP or MCP. |
 
 We wrote these at [CRED](https://www.credplatform.com) because telling agents "never print secrets" or "never merge on red" in a prompt did not always work. A hook checks the call itself, before it runs. When it refuses, the agent sees why and can choose a safe way to do the same thing.
@@ -71,10 +71,11 @@ All are environment variables.
 
 These hooks catch an agent's mistakes. They are not a security boundary against someone trying to get past them.
 
-- They read the text of a command, so a script that fetches a secret or merges a pull request from inside is not seen.
+- They read the text of a command, so a script that fetches a secret or merges a pull request from inside is not seen. A program in another language is only searched for `gh pr merge` when the command itself holds the program: inline, piped in or in a heredoc.
 - Claude Code runs the call anyway if a hook times out.
 - A tree walk that starts above your home folder (`find / -exec cat`) is not matched to the protected folder.
-- They sometimes refuse a safe command. The message says what to do instead.
+- They refuse every call they check while the temp folder cannot be written, because they cannot read the command then.
+- They sometimes refuse a safe command. For example, a commit message with both `gh pr merge` and a word such as `exec` or `system` is refused when the same command also names Python or Node. The message says what to do instead.
 
 Keep the real controls on: branch protection, least-privilege credentials, and separate production access.
 
