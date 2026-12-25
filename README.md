@@ -75,7 +75,7 @@ These hooks catch an agent's mistakes. They are not a security boundary against 
 - Claude Code runs the call anyway if a hook times out.
 - A tree walk that starts above your home folder (`find / -exec cat`) is not matched to the protected folder.
 - They refuse every call they check while the temp folder cannot be written, because they cannot read the command then.
-- They sometimes refuse a safe command. For example, a commit message with both `gh pr merge` and a word such as `exec` or `system` is refused when the same command also names Python or Node. The message says what to do instead.
+- They sometimes refuse a safe command. For example, a commit message with `gh pr merge` in it is refused when the same command names Python, Node, Perl, Ruby or osascript and also has `exec`, `system` or similar anywhere in it, even inside a word such as `filesystem`. The message says what to do instead.
 
 Keep the real controls on: branch protection, least-privilege credentials, and separate production access.
 
